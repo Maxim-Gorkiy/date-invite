@@ -179,20 +179,22 @@
     <button class="btn btn-yes" style="width:100%; margin-top:8px;" onclick="submitDetails()">Готово ✨</button>
   </div>
 
-  <!-- ЭКРАН 4 -->
+   <!-- ЭКРАН 4 -->
   <div id="screen4" class="hidden">
     <span class="emoji-big">🎉</span>
     <h1>Кира, договорились!</h1>
-    <p id="summary"></p>
 
     <h2>Во сколько ты выйдешь из дома?</h2>
-    <label class="field-label">Укажи время выхода (ОБЯЗАТЕЛЬНО!!!)</label>
+    <label class="field-label">Укажи время выхода (необязательно)</label>
     <input type="time" id="leaveHomeInput">
 
-    <button class="btn btn-yes" style="width:100%; margin-top:8px;" id="sendBtn" onclick="sendToMe()">Отправить мне ответ 💌</button>
-    <p id="sendStatus" style="margin-top:14px; font-size:14px; color:#999;"></p>
+    <div style="background: #fff5f7; padding: 16px; border-radius: 14px; border: 1px solid #ffd6e0; margin: 20px 0; text-align: left;">
+      <p id="finalText" style="color: #d6336c; font-weight: 500; white-space: pre-wrap; margin: 0; font-size: 15px;"></p>
+    </div>
+
+    <button class="btn btn-yes" style="width:100%; margin-top:8px;" id="copyBtn" onclick="copyFinalText()">Скопировать ответ 💌</button>
+    <p id="copyStatus" style="margin-top:14px; font-size:14px; color:#999;"></p>
   </div>
-</div>
 
 <script>
   // ==== НАСТРОЙКИ ====
@@ -307,7 +309,7 @@
     state.date = el.dataset.val;
   }
 
-  function submitDetails() {
+   function submitDetails() {
     if (!state.date) { alert('Выбери дату 😊'); return; }
     const time = document.getElementById('timeInput').value;
     if (!time) { alert('Укажи время 🕐'); return; }
@@ -341,22 +343,18 @@
       }
     }
 
-    document.getElementById('summary').textContent =
-      `Кира выбрала: ${state.activity}${detail} — ${dateStr}`;
+    // Показываем экран 4
     goTo('screen4');
+    
+    // Обновляем текст при вводе времени выхода
+    document.getElementById('leaveHomeInput').addEventListener('input', updateFinalText);
+    updateFinalText(); // Первичный вызов
   }
 
-  async function sendToMe() {
-    const status = document.getElementById('sendStatus');
-    const btn = document.getElementById('sendBtn');
-    btn.disabled = true;
-    state.leaveHome = document.getElementById('leaveHomeInput').value || null;
-    status.textContent = 'Отправляю...';
-
-    const dateStr = new Date(state.date + 'T' + state.time)
-      .toLocaleString('ru-RU', { day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' });
-
-    let text = `💌 Ответ Киры на приглашение!\n`;
+  function updateFinalText() {
+    const leaveHome = document.getElementById('leaveHomeInput').value || null;
+    
+    let text = `💌 Ответ на приглашение!\n`;
     text += `Активность: ${state.activity}\n`;
     if (state.activity === 'Прогулка') text += `Место: ${state.subChoice}\n`;
     if (state.activity === 'Посиделки дома') {
@@ -366,46 +364,30 @@
         text += `Заказываем: ${state.orderPlace}\n`;
       }
     }
+    
+    const dateStr = new Date(state.date + 'T' + state.time)
+      .toLocaleString('ru-RU', { day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' });
     text += `Когда: ${dateStr}`;
-    if (state.leaveHome) text += `\nВыход из дома: ${state.leaveHome}`;
+    
+    if (leaveHome) text += `\nВыход из дома: ${leaveHome}`;
 
-    try {
-      if (TELEGRAM_BOT_TOKEN && TELEGRAM_CHAT_ID) {
-        const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text })
-        });
-       if (!res.ok) throw new Error('Telegram error');
-        }
-      } else if (FORMSPREE_URL) {
-        const res = await fetch(FORMSPREE_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({
-            activity: state.activity,
-            subChoice: state.subChoice,
-            homeMode: state.homeMode,
-            orderPlace: state.orderPlace,
-            cookPrefs: state.cookPrefs,
-            date: state.date,
-            time: state.time,
-            leaveHome: state.leaveHome,
-            message: text
-          })
-        });
-        if (!res.ok) throw new Error('Formspree error');
-      } else {
-        status.innerHTML = `Скопируй и отправь мне:<br><b>${text.replace(/\n/g,'<br>')}</b>`;
-        btn.style.display = 'none';
-        return;
-      }
-      status.textContent = '✅ Отправлено! Скоро свяжусь с тобой 💕';
-      btn.style.display = 'none';
-    } catch (e) {
-      status.textContent = '⚠️ Не удалось отправить. Скопируй текст и пришли мне.';
-      btn.disabled = false;
-    }
+    document.getElementById('finalText').textContent = text;
+  }
+
+  function copyFinalText() {
+    const text = document.getElementById('finalText').textContent;
+    const btn = document.getElementById('copyBtn');
+    const status = document.getElementById('copyStatus');
+
+    navigator.clipboard.writeText(text).then(() => {
+      status.textContent = '✅ Скопировано! Вставь это в наш чат 💕';
+      btn.textContent = 'Скопировано ✔️';
+      setTimeout(() => {
+        btn.textContent = 'Скопировать ответ 💌';
+      }, 3000);
+    }).catch(err => {
+      status.textContent = '⚠️ Не удалось скопировать. Выдели текст вручную и скопируй.';
+    });
   }
 
   // ---- Плавающие сердечки ----
