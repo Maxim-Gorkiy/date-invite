@@ -96,9 +96,39 @@
     background: none; border: none; color: #d6336c; font-size: 14px;
     cursor: pointer; margin-bottom: 12px; text-decoration: underline;
   }
+
+  /* Кнопка музыки */
+  .music-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid #d6336c;
+    color: #d6336c;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    transition: transform 0.2s;
+  }
+  .music-btn:hover { transform: scale(1.1); }
+  .music-btn.playing { animation: spin 3s linear infinite; }
+  @keyframes spin { 100% { transform: rotate(360deg); } }
 </style>
 </head>
 <body>
+
+<!-- Аудио (файл должен называться music.mp3 и лежать рядом) -->
+<audio id="bgMusic" src="music.mp3" loop></audio>
+
+<!-- Кнопка вкл/выкл музыки (появится после нажатия "Да") -->
+<button class="music-btn hidden" id="musicBtn" onclick="toggleMusic()">🔊</button>
 
 <div class="hearts" id="hearts"></div>
 
@@ -109,7 +139,7 @@
   <div id="screen1">
     <h1>Кира, у меня к тебе один вопрос...</h1>
     <p>Пойдёшь со мной на свидание?</p>
-    <button class="btn btn-yes" onclick="goTo('screen2')">Да 💖</button>
+    <button class="btn btn-yes" onclick="startMusic(); goTo('screen2')">Да 💖</button>
     <button class="btn btn-no" id="noBtn">Нет</button>
   </div>
 
@@ -185,7 +215,7 @@
     <h1>Кира, договорились!</h1>
 
     <h2>Во сколько ты выйдешь из дома?</h2>
-    <label class="field-label">Укажи время когда будешь выходить из дома (ОБЯЗАТЕЛЬНО!!!!)</label>
+    <label class="field-label">Укажи время выхода (необязательно)</label>
     <input type="time" id="leaveHomeInput">
 
     <div style="background: #fff5f7; padding: 16px; border-radius: 14px; border: 1px solid #ffd6e0; margin: 20px 0; text-align: left;">
@@ -201,6 +231,35 @@
   // ==== НАСТРОЙКИ ====
   const TOP_EMOJI = '💌';
   document.getElementById('topEmoji').textContent = TOP_EMOJI;
+
+  // ---- Музыка ----
+  const music = document.getElementById('bgMusic');
+  const musicBtn = document.getElementById('musicBtn');
+  let isPlaying = false;
+
+  function startMusic() {
+    music.play().then(() => {
+      isPlaying = true;
+      musicBtn.classList.remove('hidden');
+      musicBtn.textContent = '🔊';
+      musicBtn.classList.add('playing'); // Добавляем анимацию вращения
+    }).catch((e) => {
+      console.log("Браузер заблокировал музыку или файл не найден", e);
+    });
+  }
+
+  function toggleMusic() {
+    if (isPlaying) {
+      music.pause();
+      musicBtn.textContent = '🔇';
+      musicBtn.classList.remove('playing');
+    } else {
+      music.play();
+      musicBtn.textContent = '🔊';
+      musicBtn.classList.add('playing');
+    }
+    isPlaying = !isPlaying;
+  }
 
   // ---- Кнопка "Нет" убегает ----
   const noBtn = document.getElementById('noBtn');
