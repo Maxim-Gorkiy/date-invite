@@ -179,7 +179,7 @@
     <button class="btn btn-yes" style="width:100%; margin-top:8px;" onclick="submitDetails()">Готово ✨</button>
   </div>
 
-   <!-- ЭКРАН 4 -->
+  <!-- ЭКРАН 4 -->
   <div id="screen4" class="hidden">
     <span class="emoji-big">🎉</span>
     <h1>Кира, договорились!</h1>
@@ -195,14 +195,11 @@
     <button class="btn btn-yes" style="width:100%; margin-top:8px;" id="copyBtn" onclick="copyFinalText()">Скопировать ответ 💌</button>
     <p id="copyStatus" style="margin-top:14px; font-size:14px; color:#999;"></p>
   </div>
+</div>
 
 <script>
   // ==== НАСТРОЙКИ ====
   const TOP_EMOJI = '💌';
-  const TELEGRAM_BOT_TOKEN = '';
-  const TELEGRAM_CHAT_ID = '';
-  const FORMSPREE_URL = '';
-
   document.getElementById('topEmoji').textContent = TOP_EMOJI;
 
   // ---- Кнопка "Нет" убегает ----
@@ -309,7 +306,7 @@
     state.date = el.dataset.val;
   }
 
-   function submitDetails() {
+  function submitDetails() {
     if (!state.date) { alert('Выбери дату 😊'); return; }
     const time = document.getElementById('timeInput').value;
     if (!time) { alert('Укажи время 🕐'); return; }
@@ -328,22 +325,6 @@
       }
     }
 
-    const dateObj = new Date(state.date + 'T' + state.time);
-    const dateStr = dateObj.toLocaleString('ru-RU', {
-      day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'
-    });
-
-    let detail = '';
-    if (state.activity === 'Прогулка') detail = ` → ${state.subChoice}`;
-    if (state.activity === 'Посиделки дома') {
-      if (state.homeMode === 'cook') {
-        detail = ' → готовим сами' + (state.cookPrefs ? ` (${state.cookPrefs})` : '');
-      } else {
-        detail = ` → заказываем: ${state.orderPlace}`;
-      }
-    }
-
-    // Показываем экран 4
     goTo('screen4');
     
     // Обновляем текст при вводе времени выхода
