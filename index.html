@@ -229,7 +229,7 @@
 
     <h2>Во сколько ты выйдешь из дома? ;)</h2>
     <label class="field-label">Скажи когда планируешь выходить из дома (ОБЯЗАТЕЛЬНО!!!!)</label>
-    <input type="time" id="leaveHomeInput">
+    <input type="time" id="leaveHomeInput" required>
 
     <div style="background: #fff5f7; padding: 16px; border-radius: 14px; border: 1px solid #ffd6e0; margin: 20px 0; text-align: left;">
       <p id="finalText" style="color: #d6336c; font-weight: 500; white-space: pre-wrap; margin: 0; font-size: 15px;"></p>
@@ -384,6 +384,7 @@
     state.date = el.dataset.val;
   }
 
+  // ИСПРАВЛЕНО: Проверка "выход из дома" вынесена из этой функции
   function submitDetails() {
     if (!state.date) { alert('Выбери дату 😊'); return; }
     const time = document.getElementById('timeInput').value;
@@ -406,23 +407,20 @@
       }
     }
 
-    // Проверка обязательного поля "выход из дома"
-    const leaveHomeValue = document.getElementById('leaveHomeInput').value;
-    if (!leaveHomeValue) {
-      alert('Пожалуйста, укажи, во сколько ты выйдешь из дома 🏃‍♀️💨');
-      return;
-    }
-    state.leaveHome = leaveHomeValue;
-
+    // Переходим на экран 4
     goTo('screen4');
     
-    document.getElementById('leaveHomeInput').addEventListener('input', updateFinalText);
+    // Инициализируем текст (пока без времени выхода)
     updateFinalText();
+
+    // Слушаем изменение времени выхода
+    document.getElementById('leaveHomeInput').addEventListener('input', updateFinalText);
   }
 
   function updateFinalText() {
     const leaveHome = document.getElementById('leaveHomeInput').value || null;
-    
+    state.leaveHome = leaveHome;
+
     let text = `💌 Ответ на приглашение!\n`;
     text += `Активность: ${state.activity}\n`;
     if (state.activity === 'Каток') text += `Место: ${state.subChoice}\n`;
@@ -439,12 +437,26 @@
       .toLocaleString('ru-RU', { day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' });
     text += `Когда: ${dateStr}`;
     
+    // Добавляем время выхода, только если оно есть
     if (leaveHome) text += `\nВыход из дома: ${leaveHome}`;
 
     document.getElementById('finalText').textContent = text;
   }
 
+  // ИСПРАВЛЕНО: Проверяем поле при копировании
   function copyFinalText() {
+    const leaveHomeInput = document.getElementById('leaveHomeInput');
+    const leaveHomeValue = leaveHomeInput.value;
+
+    if (!leaveHomeValue) {
+      alert('Пожалуйста, укажи, во сколько ты выйдешь из дома 🏃‍♀️💨');
+      leaveHomeInput.focus();
+      return;
+    }
+
+    // Обновляем текст на случай, если она передумала
+    updateFinalText();
+
     const text = document.getElementById('finalText').textContent;
     const btn = document.getElementById('copyBtn');
     const status = document.getElementById('copyStatus');
