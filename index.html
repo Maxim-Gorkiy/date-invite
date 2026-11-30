@@ -161,6 +161,18 @@
     <span class="emoji-big" id="detEmoji">✨</span>
     <h1 id="detTitle">Детали</h1>
 
+    <!-- Подвыборы для КАТКА -->
+    <div id="skateBlock" class="hidden">
+      <h2>На какой каток пойдём?</h2>
+      <div class="choices" id="skateChoices">
+        <div class="choice wide" data-val="В Лужниках" onclick="selectSub(this)">⛸️ В Лужниках</div>
+        <div class="choice wide" data-val="Парк Горького" onclick="selectSub(this)">⛸️ Парк Горького</div>
+        <div class="choice wide" data-val="ВДНХ" onclick="selectSub(this)">⛸️ ВДНХ</div>
+        <div class="choice wide" data-val="Красная площадь" onclick="selectSub(this)">⛸️ Красная площадь</div>
+      </div>
+    </div>
+
+    <!-- Подвыборы для ПРОГУЛКИ -->
     <div id="walkBlock" class="hidden">
       <h2>Куда пойдём гулять?</h2>
       <div class="choices" id="walkChoices">
@@ -172,6 +184,7 @@
       </div>
     </div>
 
+    <!-- Подвыборы для ДОМА -->
     <div id="homeBlock" class="hidden">
       <h2>Что будем делать?</h2>
       <div class="choices">
@@ -242,7 +255,7 @@
       isPlaying = true;
       musicBtn.classList.remove('hidden');
       musicBtn.textContent = '🔊';
-      musicBtn.classList.add('playing'); // Добавляем анимацию вращения
+      musicBtn.classList.add('playing');
     }).catch((e) => {
       console.log("Браузер заблокировал музыку или файл не найден", e);
     });
@@ -304,16 +317,21 @@
 
     const emoji = document.getElementById('detEmoji');
     const title = document.getElementById('detTitle');
+    const skateBlock = document.getElementById('skateBlock');
     const walkBlock = document.getElementById('walkBlock');
     const homeBlock = document.getElementById('homeBlock');
     const cookBlock = document.getElementById('cookBlock');
     const orderBlock = document.getElementById('orderBlock');
 
+    // Скрываем все блоки
+    skateBlock.classList.add('hidden');
     walkBlock.classList.add('hidden');
     homeBlock.classList.add('hidden');
     cookBlock.classList.add('hidden');
     orderBlock.classList.add('hidden');
-    document.querySelectorAll('#walkChoices .choice, #orderChoices .choice').forEach(c => c.classList.remove('selected'));
+
+    // Снимаем выделение со всех подвыборов
+    document.querySelectorAll('#skateChoices .choice, #walkChoices .choice, #orderChoices .choice').forEach(c => c.classList.remove('selected'));
     document.querySelectorAll('#homeBlock > .choices .choice').forEach(c => c.classList.remove('selected'));
 
     if (state.activity === 'Грузинский ресторан') {
@@ -322,6 +340,7 @@
     } else if (state.activity === 'Каток') {
       emoji.textContent = '⛸️';
       title.textContent = 'Каток — будет весело!';
+      skateBlock.classList.remove('hidden');
     } else if (state.activity === 'Прогулка') {
       emoji.textContent = '🌳';
       title.textContent = 'Кира, где гуляем?';
@@ -343,7 +362,7 @@
     const parent = el.parentElement;
     parent.querySelectorAll('.choice').forEach(c => c.classList.remove('selected'));
     el.classList.add('selected');
-    if (parent.id === 'walkChoices') {
+    if (parent.id === 'skateChoices' || parent.id === 'walkChoices') {
       state.subChoice = el.dataset.val;
     } else if (parent.id === 'orderChoices') {
       state.orderPlace = el.dataset.val;
@@ -371,6 +390,9 @@
     if (!time) { alert('Укажи время 🕐'); return; }
     state.time = time;
 
+    if (state.activity === 'Каток' && !state.subChoice) {
+      alert('Выбери, на какой каток пойдём ⛸️'); return;
+    }
     if (state.activity === 'Прогулка' && !state.subChoice) {
       alert('Выбери, куда пойдём гулять 🌳'); return;
     }
@@ -384,11 +406,18 @@
       }
     }
 
+    // Проверка обязательного поля "выход из дома"
+    const leaveHomeValue = document.getElementById('leaveHomeInput').value;
+    if (!leaveHomeValue) {
+      alert('Пожалуйста, укажи, во сколько ты выйдешь из дома 🏃‍♀️💨');
+      return;
+    }
+    state.leaveHome = leaveHomeValue;
+
     goTo('screen4');
     
-    // Обновляем текст при вводе времени выхода
     document.getElementById('leaveHomeInput').addEventListener('input', updateFinalText);
-    updateFinalText(); // Первичный вызов
+    updateFinalText();
   }
 
   function updateFinalText() {
@@ -396,6 +425,7 @@
     
     let text = `💌 Ответ на приглашение!\n`;
     text += `Активность: ${state.activity}\n`;
+    if (state.activity === 'Каток') text += `Место: ${state.subChoice}\n`;
     if (state.activity === 'Прогулка') text += `Место: ${state.subChoice}\n`;
     if (state.activity === 'Посиделки дома') {
       if (state.homeMode === 'cook') {
