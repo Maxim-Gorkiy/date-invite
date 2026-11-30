@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Кира, у меня к тебе вопрос 💌</title>
+<title>Кируся, у меня к тебе вопрос 💌</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -137,8 +137,8 @@
 
   <!-- ЭКРАН 1 -->
   <div id="screen1">
-    <h1>Кира, у меня к тебе один вопрос...</h1>
-    <p>Пойдёшь со мной на свидание?</p>
+    <h1>Кируся, у меня к тебе один вопрос...</h1>
+    <p>Можно ли мне украсть тебя на пару часиков?🥺</p>
     <button class="btn btn-yes" onclick="startMusic(); goTo('screen2')">Да 💖</button>
     <button class="btn btn-no" id="noBtn">Нет</button>
   </div>
@@ -146,7 +146,7 @@
   <!-- ЭКРАН 2 -->
   <div id="screen2" class="hidden">
     <span class="emoji-big">🥰</span>
-    <h1>Кира, куда пойдём?</h1>
+    <h1>Кирульчик, куда пойдём?</h1>
     <div class="choices">
       <div class="choice" data-val="Грузинский ресторан" onclick="selectActivity(this)">🍷 Грузинский ресторан</div>
       <div class="choice" data-val="Каток" onclick="selectActivity(this)">⛸️ Каток</div>
@@ -166,8 +166,8 @@
       <div class="choices" id="walkChoices">
         <div class="choice wide" data-val="Парк Зарядье и Красная площадь" onclick="selectSub(this)">🏛️ Парк Зарядье и Красная площадь</div>
         <div class="choice wide" data-val="Замоскворечье" onclick="selectSub(this)">🏘️ Замоскворечье</div>
-        <div class="choice wide" data-val="Сад Эрмитаж" onclick="selectSub(this)">🌿 Сад Эрмитаж</div>
-        <div class="choice wide" data-val="Воробьёвы горы" onclick="selectSub(this)">⛰️ Воробьёвы горы</div>
+        <div class="choice wide" data-val="Сад Эрмитаж" onclick="selectSub(this)">🌿 Сад Эрмитаж (первая прогулка)</div>
+        <div class="choice wide" data-val="Воробьёвы горы" onclick="selectSub(this)">⛰️ Воробьёвы горы (первый поцелуй)</div>
         <div class="choice wide" data-val="Патриаршие пруды" onclick="selectSub(this)">🦆 Патриаршие пруды</div>
       </div>
     </div>
@@ -212,9 +212,9 @@
   <!-- ЭКРАН 4 -->
   <div id="screen4" class="hidden">
     <span class="emoji-big">🎉</span>
-    <h1>Кира, договорились!</h1>
+    <h1>УРАААА, договорились!</h1>
 
-    <h2>Во сколько ты выйдешь из дома?</h2>
+    <h2>Во сколько ты выйдешь из дома? ;)</h2>
     <label class="field-label">Укажи время выхода (необязательно)</label>
     <input type="time" id="leaveHomeInput">
 
